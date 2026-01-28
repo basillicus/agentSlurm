@@ -47,6 +47,22 @@ class WorkflowInference(BaseModel):
     tools: List[str]
 
 
+class RetrievedDocument(BaseModel):
+    content: str
+    source: str
+    relevance_score: Optional[float] = None
+    metadata: Dict[str, Any] = Field(default_factory=dict)
+
+
+class ClusterStatus(BaseModel):
+    timestamp: str
+    partitions: List[Dict[str, Any]] = Field(default_factory=list)
+    nodes_total: int = 0
+    nodes_idle: int = 0
+    nodes_alloc: int = 0
+    raw_sinfo: Optional[str] = None
+
+
 class JobContext(BaseModel):
     # Input data
     raw_script: str
@@ -55,6 +71,10 @@ class JobContext(BaseModel):
     # Parsed data
     parsed_elements: List[ParsedElement] = Field(default_factory=list)
     user_commands: List[UserCommand] = Field(default_factory=list)
+
+    # Contextual Data (RAG & Live Status)
+    retrieved_knowledge: List[RetrievedDocument] = Field(default_factory=list)
+    cluster_status: Optional[ClusterStatus] = None
 
     # Analysis results
     inferred_workflow: Optional[WorkflowInference] = None
