@@ -8,6 +8,9 @@ AgentSlurm is an intelligent, modular, and adaptive agentic AI system analyzer f
 -   **For Sysadmins**: Reduced support load, proactive issue detection.
 -   **For HPC Systems**: Higher throughput, efficient resource utilization.
 
+![Use Example](images/use_example.png)
+![Output Example](images/output_example.png)
+
 ## Installation
 
 ### Prerequisites
