@@ -1,0 +1,59 @@
+# Lustre I/O rules. Triggers are the serializable predicate DSL; the engine is the executor.
+- id: LUSTRE-001
+  category: LUSTRE
+  severity: WARNING
+  trigger:
+    type: all_of
+    operands:
+      - { type: tool_present, category: large_file }
+      - type: not
+        operand: { type: command_present, name: lfs, subcommand: setstripe }
+  feedback:
+    BASIC:
+      title: Missing Lustre Striping Configuration
+      message: >-
+        Your script works with large files but doesn't set Lustre striping. For better I/O
+        performance on large files, add an 'lfs setstripe' command to control how your data is
+        spread across storage servers.
+      remediation: "lfs setstripe -c 4 -S 16M <output_dir>"
+    MEDIUM:
+      title: Missing Lustre Striping Configuration
+      message: >-
+        This workflow processes large files (detected large-file tools) without explicit Lustre
+        striping. Setting an appropriate stripe count and size with 'lfs setstripe' can
+        significantly improve large-file I/O.
+      remediation: "lfs setstripe -c <n> -S <size> <output_dir>"
+    ADVANCED:
+      title: Suboptimal Lustre I/O Configuration
+      message: >-
+        Large-file workflow detected without Lustre striping. Configure striping across multiple
+        OSTs for the output directory, e.g. 'lfs setstripe -c <n> -S 16M $OUTPUT_DIR', sizing n
+        to your OST count and expected file sizes.
+
+- id: LUSTRE-002
+  category: LUSTRE
+  severity: WARNING
+  trigger:
+    type: all_of
+    operands:
+      - { type: tool_present, category: small_file }
+      - { type: stripe_count, op: gt, value: 1 }
+  feedback:
+    BASIC:
+      title: Inefficient File Storage Setting
+      message: >-
+        Your script creates many small files but uses wide striping (stripe count {max_stripe}).
+        Wide striping slows small-file workloads. Use the default or 'lfs setstripe -c 1'.
+      remediation: "lfs setstripe -c 1 <output_dir>"
+    MEDIUM:
+      title: Suboptimal Lustre Striping for Small Files
+      message: >-
+        This workflow generates many small files yet uses a stripe count of {max_stripe}. Wide
+        striping adds metadata overhead for small files. Set 'lfs setstripe -c 1' on the output
+        directory to reduce load on the MDS.
+      remediation: "lfs setstripe -c 1 <output_dir>"
+    ADVANCED:
+      title: Potential MDS Contention from Wide Striping on a Small-File Workflow
+      message: >-
+        Small-file I/O profile combined with stripe count {max_stripe} may cause excessive
+        metadata operations and MDS contention. Set a stripe count of 1 for the output directory.

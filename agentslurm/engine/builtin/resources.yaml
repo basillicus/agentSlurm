@@ -1,0 +1,26 @@
+# Resource-request rules.
+- id: RESOURCE-001
+  category: RESOURCE
+  severity: WARNING
+  trigger:
+    type: directive_absent
+    key: --time
+  feedback:
+    BASIC:
+      title: No Time Limit Requested
+      message: >-
+        Your job doesn't request a time limit (#SBATCH --time). Jobs without one may be given a
+        short default or be harder to schedule. Add a realistic limit, e.g. '#SBATCH --time=02:00:00'.
+      remediation: "#SBATCH --time=HH:MM:SS"
+    MEDIUM:
+      title: Missing --time Directive
+      message: >-
+        No '#SBATCH --time' was found. An explicit walltime improves scheduling and avoids
+        unexpectedly short default limits.
+      remediation: "#SBATCH --time=HH:MM:SS"
+    ADVANCED:
+      title: Missing Walltime Specification
+      message: >-
+        No '#SBATCH --time' directive. Specify a walltime sized to the workload to aid backfill
+        scheduling and avoid the partition default.
+      remediation: "#SBATCH --time=HH:MM:SS"

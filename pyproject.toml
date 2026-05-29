@@ -1,0 +1,79 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agentslurm"
+version = "0.1.0"
+description = "Agentic analyzer for SLURM job scripts with a deterministic rule engine and an LLM-driven self-learning loop"
+readme = "README.md"
+requires-python = ">=3.11"
+authors = [{ name = "AgentSlurm contributors" }]
+dependencies = [
+    "pydantic>=2.0",
+    "pyyaml>=6.0",
+    "typer>=0.12",
+]
+
+[project.optional-dependencies]
+# Bash parsing (Phase 2). tree-sitter-bash is MIT (see Open Decision D1 in docs/REDESIGN_PLAN.md).
+parsing = [
+    "tree-sitter>=0.21",
+    "tree-sitter-bash>=0.21",
+]
+# LLM providers (Phase 5).
+llm = [
+    "openai>=1.0.0",
+    "anthropic>=0.34.0",
+    "huggingface_hub>=0.20.0",
+]
+dev = [
+    "pytest>=8",
+    "ruff>=0.5",
+    "mypy>=1.10",
+]
+
+[project.scripts]
+agentslurm = "agentslurm.cli:app"
+
+[tool.setuptools.packages.find]
+include = ["agentslurm*"]
+
+[tool.setuptools.package-data]
+agentslurm = ["parsing/data/*.yaml", "engine/builtin/*.yaml"]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.ruff.lint.per-file-ignores]
+# Typer's API requires function calls (typer.Option/Argument) in parameter defaults.
+"agentslurm/cli.py" = ["B008"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+
+[tool.mypy]
+python_version = "3.11"
+warn_unused_ignores = true
+warn_redundant_casts = true
+no_implicit_optional = true
+
+# Strict where the plan demands it (§12).
+[[tool.mypy.overrides]]
+module = ["agentslurm.models.*", "agentslurm.engine.*", "agentslurm.learning.*"]
+disallow_untyped_defs = true
+disallow_incomplete_defs = true
+strict_equality = true
+
+# Third-party packages without type stubs.
+[[tool.mypy.overrides]]
+module = [
+    "tree_sitter", "tree_sitter_bash", "yaml", "typer",
+    "openai", "anthropic", "huggingface_hub",
+]
+ignore_missing_imports = true

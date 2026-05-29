@@ -1,0 +1,18 @@
+# Single source of truth for tool knowledge, shared by the parser and the rule engine.
+# category: large_file | small_file | filesystem | other
+# subcommands: tokens that, when appearing as argv[1], are recorded as Command.subcommand.
+tools:
+  bwa:      { category: large_file, subcommands: [mem, aln, index, sampe, samse] }
+  gatk:     { category: large_file }
+  samtools: { category: large_file, subcommands: [sort, index, view, merge, markdup] }
+  vasp:     { category: large_file }
+  star:     { category: large_file }
+  STAR:     { category: large_file }
+  hisat2:   { category: large_file }
+  bowtie2:  { category: large_file }
+  fastqc:   { category: small_file }
+  multiqc:  { category: small_file }
+  blastn:   { category: small_file }
+  blastp:   { category: small_file }
+  diamond:  { category: small_file }
+  lfs:      { category: filesystem, subcommands: [setstripe, getstripe, find, df, quota] }

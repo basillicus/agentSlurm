@@ -1,0 +1,27 @@
+# Shell robustness rules.
+- id: SHELL-001
+  category: SHELL
+  severity: INFO
+  trigger:
+    type: not
+    operand: { type: command_matches, pattern: "\\bset\\b\\s+-\\w*e\\w*" }
+  feedback:
+    BASIC:
+      title: No 'set -e' Error Handling
+      message: >-
+        Your script doesn't use 'set -e'. Without it, the script keeps running after a command
+        fails, which can waste compute and produce confusing results. Add 'set -euo pipefail'
+        near the top.
+      remediation: "set -euo pipefail"
+    MEDIUM:
+      title: Missing 'set -e' / Strict Mode
+      message: >-
+        No 'set -e' detected. Consider 'set -euo pipefail' so the job stops on the first error
+        instead of proceeding with bad state.
+      remediation: "set -euo pipefail"
+    ADVANCED:
+      title: No Strict Bash Mode
+      message: >-
+        Script does not enable strict mode. 'set -euo pipefail' (plus careful handling where
+        unset vars are intentional) prevents silent failure propagation in batch jobs.
+      remediation: "set -euo pipefail"
